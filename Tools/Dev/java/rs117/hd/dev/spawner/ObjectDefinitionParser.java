@@ -170,6 +170,17 @@ public class ObjectDefinitionParser {
 							in.getShort();
 						break;
 					}
+					case 97:
+					case 98: {
+						// Like 77 & 92, but with 3-byte IDs
+						in.getShort();
+						in.getShort();
+						if (opcode == 98)
+							skip(in, 3);
+						int count = in.get() & 0xFF;
+						skip(in, (count + 1) * 3);
+						break;
+					}
 					case 78:
 						in.getShort();
 						in.get();
@@ -282,5 +293,12 @@ public class ObjectDefinitionParser {
 		while ((b = in.get() & 0xFF) != 0)
 			sb.append(b >= 128 && b < 160 ? CP1252_HIGH[b - 128] : (char) b);
 		return sb.toString();
+	}
+
+	/** Skips bytes, throwing BufferUnderflowException like a read when too few remain */
+	private static void skip(ByteBuffer in, int bytes) {
+		if (in.remaining() < bytes)
+			throw new BufferUnderflowException();
+		in.position(in.position() + bytes);
 	}
 }
